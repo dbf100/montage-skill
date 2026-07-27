@@ -1,0 +1,16 @@
+# Never commit secrets
+.env
+
+# Don't commit music files or rendered output
+music/*.mp3
+music/*.m4a
+music/*.wav
+music/*.aac
+music/*.flac
+*.mp4
+song.mp3
+lyrics.txt
+
+# Python noise
+__pycache__/
+*.pyc
