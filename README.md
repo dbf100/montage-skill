@@ -15,9 +15,12 @@ See **[INSTALL.md](INSTALL.md)** — the short version:
 
 ## What it does
 - Photos + videos in, one finished `.mp4` out
+- Works from a **folder**, or straight from **Apple Photos** — just name an album ("my Kauai
+  album") or a person ("Grandma") and it pulls them for you (optional, needs `osxphotos`)
 - Handles iPhone HEIC photos automatically
 - Slow "Ken Burns" zoom on photos, crossfades between everything
 - Lays a music bed under it (drop an `.mp3` in `music/`, or see `music/README.md` for free tracks)
+- Picks a natural length on its own, or say "about a minute" and it hits it
 - Vertical (phone) or horizontal (TV) — just ask
 
 ## Optional: a custom AI song with lyrics

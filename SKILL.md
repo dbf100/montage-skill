@@ -1,6 +1,6 @@
 ---
 name: montage
-description: Turn a folder of photos and videos (like an iPhone album exported to a folder) into a montage video with music. Pure ffmpeg, runs locally, no accounts needed. Use when the user says "make a montage", "make a video of these photos", "put these clips together", "make a slideshow with music", or points at a folder of photos/videos and wants a movie out of it. Optional add-on: generate a CUSTOM song with lyrics via the user's own kie.ai/Suno API key when they say "make it with custom lyrics" or "write a song for it".
+description: Turn photos and videos into a montage video with music. Works from a folder OR straight from Apple Photos (by album name, or by a person's name using Photos' face tags). Pure ffmpeg, runs locally, no accounts needed. Use when the user says "make a montage", "make a video of these photos", "make a video of my [album] album", "make a video of [person]", "put these clips together", "make a slideshow with music", or points at a folder of photos/videos. Optional add-on: generate a CUSTOM song with lyrics via the user's own kie.ai/Suno API key when they say "make it with custom lyrics" or "write a song for it".
 ---
 
 # Montage
@@ -9,9 +9,11 @@ Turn a folder of photos + video clips into a finished montage video with a music
 Built on ffmpeg. Runs entirely on this machine. The core needs no API key and no account.
 
 ## When to use
-- "Make a montage of these photos/videos"
+- "Make a montage of these photos/videos" (a folder)
+- "Make a video of my Kauai album" (straight from Apple Photos, by album)
+- "Make a video of Grandma / the kids" (from Apple Photos, by person's face tag)
+- "Make it about a minute long" (target length — see `--target`)
 - "Put these clips together into a video with music"
-- "Make a slideshow of the trip"
 - "Make it vertical for my phone" / "make it for the TV"
 - "Make it with a custom song about ___" (optional add-on, see below)
 
@@ -23,32 +25,58 @@ stitches everything with crossfades, lays a music bed under it, and opens the re
 iPhone HEIC photos are handled automatically (converted with macOS `sips`).
 
 ## Prerequisites (one time)
-- **ffmpeg** must be installed: `brew install ffmpeg` (that's the only real setup).
-- Check with: `ffmpeg -version`
+- **ffmpeg** must be installed: `brew install ffmpeg` (required for everything).
+- **osxphotos** (optional, only for pulling straight from Apple Photos): `pip3 install osxphotos`.
+  First run asks macOS for permission to read Photos — the user clicks OK.
 
-## The core command
+## Two ways in
+
+### A) From a folder — `montage.py`
+Use when the user points at a folder, or has photos already sitting somewhere (Downloads,
+AirDrop, a shared folder).
 ```bash
 python3 scripts/montage.py "<folder>" [options]
 ```
 
-Common options:
+### B) Straight from Apple Photos — `make_from_photos.py`  (preferred when they name an album or person)
+No manual exporting. It reads Photos' own album names and face/person tags, pulls the
+matching originals, and builds the montage in one step.
+```bash
+python3 scripts/make_from_photos.py --album "Kauai 2026" --target 60
+python3 scripts/make_from_photos.py --person "Grandma" --music song.mp3
+python3 scripts/make_from_photos.py --from-date 2026-06-01 --to-date 2026-06-30 --vertical
+```
+- Pick the filter from what the user said: `--album`, `--person`, `--keyword`, or a
+  `--from-date`/`--to-date` range. The name must match Photos exactly.
+- If `osxphotos` isn't installed, it prints the one-line install step — relay it and offer to
+  run it. If a name returns nothing, the album/person name probably doesn't match — check
+  spelling with the user.
+- All the montage options below pass straight through.
+
+Common options (both scripts):
 - `--music "<file.mp3>"` — specific track. If omitted, uses the first track in `music/`.
+- `--target 60` — aim for ~60 seconds total; it auto-spaces the photos to hit it.
 - `--vertical` — 1080x1920 for phone; default is 1920x1080 for TV/computer.
-- `--photo-secs 3.5` — seconds per photo.
+- `--photo-secs 3.5` — seconds per photo (ignored if `--target` is set).
 - `--clip-secs 6` — max seconds kept from each video.
-- `--transition 0.7` — crossfade length.
-- `--sort date|name` — order by file date (default) or filename.
-- `--no-kenburns` — turn off the slow zoom on photos.
+- `--transition 0.7` — crossfade length. *(folder script)*
+- `--sort date|name` — order by file date (default) or filename. *(folder script)*
+- `--no-kenburns` — turn off the slow zoom on photos. *(folder script)*
 
 ### How to run it for the user
-1. Ask which folder (or take the path they gave you). If they exported from Apple Photos,
-   the folder of exported originals is what you want.
-2. If `music/` has no tracks AND they didn't pass `--music`, tell them the montage will be
-   silent, and offer two fixes: (a) drop an .mp3 into `music/` (see `music/README.md` for
-   free sources), or (b) the custom-song add-on below.
-3. Run the command. It renders and opens the .mp4 automatically on macOS.
-4. If they want changes ("slower", "shorter clips", "vertical", "different song"), adjust the
-   flags and re-run — it's cheap.
+1. Figure out the source from what they said:
+   - Named an **album** or a **person** ("my Kauai album", "videos of Grandma") → use
+     `make_from_photos.py` (script B). This is the smooth path — no exporting.
+   - Pointed at a **folder**, or photos are already sitting somewhere → use `montage.py` (script A).
+2. **Length:** by default the length is just the sum of the content (~3.5s/photo + clips), so
+   they don't have to specify anything. If they say "about a minute" / "keep it short" / "make
+   it longer", pass `--target <seconds>` and it auto-spaces the photos to land there.
+3. If `music/` has no tracks AND they didn't pass `--music`, tell them the montage will be
+   silent, and offer: (a) drop an .mp3 into `music/` (see `music/README.md` for free sources),
+   or (b) the custom-song add-on below.
+4. Run the command. It renders and opens the .mp4 automatically on macOS.
+5. If they want changes ("slower", "shorter clips", "vertical", "different song", "make it 30
+   seconds"), adjust the flags and re-run — it's cheap.
 
 ## Music
 Default source is the `music/` folder. Drop any `.mp3`/`.m4a`/`.wav` in there and it's used

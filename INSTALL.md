@@ -18,15 +18,30 @@ Copy the whole `montage` folder into your Claude Code skills folder:
 ```
 If you got this as a zip, unzip it and drag the `montage` folder into `~/.claude/skills/`.
 
-## 3. Use it
+## 3. (Optional) Let it pull straight from Apple Photos
+If you want to just say "make a video of my Kauai album" or "make a video of Grandma" without
+exporting anything first, install one more thing:
+```
+pip3 install osxphotos
+```
+The first time it runs, macOS asks for permission to read Photos — click OK. It uses the album
+names and the people/faces Photos already knows about. (Skip this if you'd rather just point it
+at folders — see below.)
+
+## 4. Use it
 Open Claude Code and just say what you want, for example:
 > Make a montage of the photos in ~/Pictures/Kauai with some music.
 
-Claude will run it and open the finished video.
+> Make a video of my "Kauai 2026" album, about a minute long.
 
-### Getting photos out of Apple Photos
+> Make a video of Grandma with a nice song.
+
+Claude will run it and open the finished video. You never have to specify a length — it picks a
+natural one — but you can say "keep it short" or "make it about a minute" and it will.
+
+### Prefer to work from folders instead?
 In the Photos app: select the photos/videos → **File → Export → Export Originals** → pick a
-folder. Point the montage at that folder.
+folder. Then just tell Claude to make a montage of that folder. (No `osxphotos` needed for this.)
 
 ### Music
 Drop any `.mp3` into the `montage/music/` folder and it gets used automatically. Free tracks:

@@ -199,6 +199,8 @@ def main():
     ap.add_argument("--music")
     ap.add_argument("--photo-secs", type=float, default=3.5)
     ap.add_argument("--clip-secs", type=float, default=6.0)
+    ap.add_argument("--target", type=float,
+                    help="Aim for roughly this total length in seconds (auto-spaces the photos).")
     ap.add_argument("--transition", type=float, default=0.7)
     ap.add_argument("--vertical", action="store_true")
     ap.add_argument("--sort", choices=["name", "date"], default="date")
@@ -219,6 +221,19 @@ def main():
     items = gather(folder, args.sort, exclude={os.path.abspath(out)})
     if not items:
         die(f"no photos or videos found in {folder}")
+
+    # --target: solve for per-photo seconds so the whole montage lands near the target length.
+    if args.target:
+        n_photos = sum(1 for k, _ in items if k == "image")
+        sum_clips = sum(min(args.clip_secs, probe_duration(p) or args.clip_secs)
+                        for k, p in items if k == "video")
+        N = len(items)
+        if n_photos:
+            ps = (args.target - sum_clips + (N - 1) * args.transition) / n_photos
+            args.photo_secs = max(1.5, min(10.0, ps))
+            print(f"[montage] target ~{args.target:.0f}s -> {args.photo_secs:.1f}s per photo")
+        else:
+            print("[montage] --target ignored (all video, no photos to stretch)")
     workdir = tempfile.mkdtemp(prefix="montage_")
 
     print(f"[montage] {len(items)} items -> {os.path.basename(out)} ({W}x{H})")
